@@ -221,11 +221,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     showStatus('상담 신청이 접수되었습니다. 담당자가 기재해 주신 연락처로 신속하고 친절하게 연락드리겠습니다.', 'success');
                     inquiryForm.reset();
                 } else {
-                    showStatus('일시적인 오류로 문의 송신에 실패했습니다. 대표번호(010-3099-4561)로 연락해 주시면 바로 안내를 도와드리겠습니다.', 'error');
+                    showStatus('일시적인 오류로 전송하지 못했습니다. 잠시 후 다시 시도하거나 이메일(chongchon3@gmail.com)로 문의해 주세요.', 'error');
                 }
             })
             .catch(error => {
-                showStatus('네트워크 연결이 불안정하여 전송하지 못했습니다. 잠시 후 다시 시도해 주시거나 대표번호(010-3099-4561)로 연락해 주세요.', 'error');
+                showStatus('네트워크 연결을 확인한 뒤 다시 시도해 주세요. 문제가 계속되면 이메일(chongchon3@gmail.com)로 문의해 주세요.', 'error');
             })
             .finally(() => {
                 submitBtn.disabled = false;
