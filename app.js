@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = '문의 송신 중...';
 
             // Send actual email using FormSubmit AJAX API
-            fetch('https://formsubmit.co/ajax/chongchon3@gmail.com', {
+            fetch('https://formsubmit.co/ajax/info@cleantechltd.co.kr', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -216,16 +216,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     "의뢰 세부내용": formObj.message
                 })
             })
-            .then(response => {
-                if (response.ok) {
+            .then(async response => {
+                const result = await response.json();
+                if (response.ok && (result.success === true || result.success === 'true')) {
                     showStatus('상담 신청이 접수되었습니다. 담당자가 기재해 주신 연락처로 신속하고 친절하게 연락드리겠습니다.', 'success');
                     inquiryForm.reset();
                 } else {
-                    showStatus('일시적인 오류로 전송하지 못했습니다. 잠시 후 다시 시도하거나 이메일(chongchon3@gmail.com)로 문의해 주세요.', 'error');
+                    showStatus('일시적인 오류로 전송하지 못했습니다. 잠시 후 다시 시도하거나 이메일(info@cleantechltd.co.kr)로 문의해 주세요.', 'error');
                 }
             })
             .catch(error => {
-                showStatus('네트워크 연결을 확인한 뒤 다시 시도해 주세요. 문제가 계속되면 이메일(chongchon3@gmail.com)로 문의해 주세요.', 'error');
+                showStatus('네트워크 연결을 확인한 뒤 다시 시도해 주세요. 문제가 계속되면 이메일(info@cleantechltd.co.kr)로 문의해 주세요.', 'error');
             })
             .finally(() => {
                 submitBtn.disabled = false;
