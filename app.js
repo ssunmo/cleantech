@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         agreementContainer.classList.remove('error-shake');
                     }, 400);
                 }
-                showStatus('상담 진행을 위해 개인정보 수집 및 이용 동의가 필요합니다.', 'error');
+                showStatus('상담 진행을 위해 개인정보 수집 및 이용 동의가 필요합니다.', 'error', { title: '개인정보 이용 동의를 확인해 주세요' });
                 return;
             }
 
@@ -198,9 +198,11 @@ document.addEventListener('DOMContentLoaded', () => {
             // Simulate form submission animation
             submitBtn.disabled = true;
             submitBtn.textContent = '문의 송신 중...';
+            formStatus.classList.add('hidden');
 
-            // Send actual email using FormSubmit AJAX API
-            fetch('https://formsubmit.co/ajax/info@cleantechltd.co.kr', {
+            // Keep the previously confirmed recipient until the official mailbox is activated.
+            // Public contact links continue to use info@cleantechltd.co.kr.
+            fetch('https://formsubmit.co/ajax/chongchon3@gmail.com', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -222,11 +224,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     showStatus('상담 신청이 접수되었습니다. 담당자가 기재해 주신 연락처로 신속하고 친절하게 연락드리겠습니다.', 'success');
                     inquiryForm.reset();
                 } else {
-                    showStatus('일시적인 오류로 전송하지 못했습니다. 잠시 후 다시 시도하거나 이메일(info@cleantechltd.co.kr)로 문의해 주세요.', 'error');
+                    showStatus('문의가 접수되지 않았습니다. 입력한 내용은 유지됩니다. 다시 시도하거나 아래 이메일 문의를 이용해 주세요.', 'error', { emailFallback: true });
                 }
             })
             .catch(error => {
-                showStatus('네트워크 연결을 확인한 뒤 다시 시도해 주세요. 문제가 계속되면 이메일(info@cleantechltd.co.kr)로 문의해 주세요.', 'error');
+                showStatus('전송 중 연결 문제가 발생했습니다. 입력한 내용은 유지됩니다. 다시 시도하거나 아래 이메일 문의를 이용해 주세요.', 'error', { emailFallback: true });
             })
             .finally(() => {
                 submitBtn.disabled = false;
@@ -238,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showStatus(message, type) {
+    function showStatus(message, type, options = {}) {
         formStatus.className = 'form-status-msg'; // Reset classes
         formStatus.classList.add(type);
         formStatus.classList.remove('hidden');
@@ -259,17 +261,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: #ef4444;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
                 <div class="status-text">
-                    <h4>입력 오류가 발생했습니다</h4>
+                    <h4>전송을 완료하지 못했습니다</h4>
                     <p>${message}</p>
                 </div>
             `;
         }
 
-        // Automatically hide errors after 5 seconds, keep success messages visible
-        if (type === 'error') {
-            setTimeout(() => {
-                formStatus.classList.add('hidden');
-            }, 6000);
+        if (options.title) {
+            formStatus.querySelector('h4').textContent = options.title;
+        }
+
+        if (options.emailFallback) {
+            const emailLink = document.createElement('a');
+            const updateEmailDraft = () => {
+                const fields = new FormData(inquiryForm);
+                const body = [
+                    `회사/기관명: ${fields.get('company') || ''}`,
+                    `담당자명: ${fields.get('name') || ''}`,
+                    `연락처: ${fields.get('phone') || ''}`,
+                    `이메일: ${fields.get('email') || ''}`,
+                    `대상 수조 형태: ${inquiryForm.querySelector('[name="type"]').selectedOptions[0].textContent}`,
+                    '',
+                    `의뢰 세부내용: ${fields.get('message') || ''}`
+                ].join('\n');
+                emailLink.href = `mailto:info@cleantechltd.co.kr?subject=${encodeURIComponent('[클린텍] 홈페이지 견적 및 상담 의뢰')}&body=${encodeURIComponent(body)}`;
+            };
+            emailLink.className = 'form-email-fallback';
+            emailLink.textContent = '작성한 내용으로 이메일 문의';
+            updateEmailDraft();
+            emailLink.addEventListener('click', updateEmailDraft);
+            formStatus.querySelector('.status-text').append(emailLink);
         }
     }
 });

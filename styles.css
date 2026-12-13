@@ -1258,6 +1258,16 @@ header.scrolled {
     line-height: 1.4;
 }
 
+.form-email-fallback {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
 .hidden {
     display: none;
 }
