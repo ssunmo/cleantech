@@ -1,18 +1,14 @@
-# Inquiry delivery
+# 홈페이지 상담 및 견적 문의
 
-The public contact address is `info@cleantechltd.co.kr`.
+이 변경본은 `https://api.floen.co.kr/api/v1/inquiries/websites`에 JSON으로
+문의 내용을 보냅니다. FLOEN은 클린텍 홈페이지에서 온 `site: "cleantech"`
+요청을 `info@cleantechltd.co.kr`로 보냅니다. 신청자의 이메일은 회신용입니다.
 
-The FormSubmit recipient is temporarily restored to `chongchon3@gmail.com`, the
-previous recipient with confirmed historical deliveries. A visitor reported a
-failed submission after the recipient was changed to the official mailbox, and
-activation of that mailbox could not be confirmed. Do not treat HTTP 200 alone
-as proof of acceptance: the API must also return `success: true` or `"true"`.
+운영 전환은 FLOEN에서 이 경로를 등록하고 메일 발송 설정과 홈페이지 출처를
+확인한 뒤 진행합니다. 기존 FLOEN 도입 상담과는 다른 경로입니다.
 
-Before switching the form recipient to `info@cleantechltd.co.kr`, complete the
-FormSubmit activation for that mailbox and the production website. Test form
-behavior with intercepted requests; do not send test inquiries without explicit
-authorization. Actual email delivery has not been verified in this repair.
-
-Failed submissions retain all fields and offer a user-initiated email link to
-the official address with the entered inquiry included. The link opens an email
-draft; it does not send automatically.
+- HTTP 201과 `{"success": true, "site": "cleantech"}`가 함께 있어야 입력을 비웁니다.
+- 응답을 확인할 수 없으면 자동으로 재전송하지 않습니다. 사용자가 작성한
+  내용은 유지되며, 이메일 문의 링크를 누르면 공식 주소로 보낼 초안이 열립니다.
+- 검증할 때는 메일 서버 연결을 모의 처리합니다. 운영 문의나 실제 메일을
+  발생시키지 않고도 분기와 실패 동작을 확인할 수 있습니다.

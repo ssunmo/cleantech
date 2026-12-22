@@ -373,22 +373,22 @@
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="comp-name">회사명 / 기관명</label>
-                                    <input type="text" id="comp-name" name="company" placeholder="예: (주)클린에너지" required>
+                                    <input type="text" id="comp-name" name="company" maxlength="255" placeholder="예: (주)클린에너지" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="client-name">담당자 이름</label>
-                                    <input type="text" id="client-name" name="name" placeholder="예: 홍길동" required>
+                                    <input type="text" id="client-name" name="name" maxlength="255" placeholder="예: 홍길동" required>
                                 </div>
                             </div>
                             
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="client-phone">연락처</label>
-                                    <input type="tel" id="client-phone" name="phone" placeholder="예: 010-1234-5678" required>
+                                    <input type="tel" id="client-phone" name="phone" maxlength="80" placeholder="예: 010-1234-5678" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="client-email">이메일 주소</label>
-                                    <input type="email" id="client-email" name="email" placeholder="example@email.com" required>
+                                    <input type="email" id="client-email" name="email" maxlength="254" placeholder="example@email.com" required>
                                 </div>
                             </div>
                             
@@ -406,7 +406,7 @@
 
                             <div class="form-group">
                                 <label for="message">의뢰 세부내용 (수조 규격, 슬러지 추정 두께 등)</label>
-                                <textarea id="message" name="message" rows="5" placeholder="예: 쿨링타워 수조 규격은 가로 10m x 세로 20m 이며, 퇴적된 슬러지 두께는 약 30cm로 추정됩니다. 무중단 준설 견적이 궁금합니다."></textarea>
+                                <textarea id="message" name="message" maxlength="5000" rows="5" placeholder="예: 쿨링타워 수조 규격은 가로 10m x 세로 20m 이며, 퇴적된 슬러지 두께는 약 30cm로 추정됩니다. 무중단 준설 견적이 궁금합니다."></textarea>
                             </div>
                             
                             <div class="form-agreement">
@@ -470,6 +470,6 @@
     </footer>
 
     <!-- Core Script -->
-    <script type="module" src="app.js?v=20261213-2"></script>
+    <script type="module" src="app.js?v=floen-1"></script>
 </body>
 </html>

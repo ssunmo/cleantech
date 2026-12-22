@@ -173,8 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (inquiryForm) {
-        inquiryForm.addEventListener('submit', (e) => {
+        inquiryForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (submitBtn.disabled) return;
 
             // Check Privacy Agreement
             if (agreeCheckbox && !agreeCheckbox.checked) {
@@ -188,55 +189,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Get Form Data
-            const formData = new FormData(inquiryForm);
-            const formObj = {};
-            formData.forEach((value, key) => {
-                formObj[key] = value;
-            });
+            const fields = new FormData(inquiryForm);
+            const inquiry = {
+                site: 'cleantech',
+                company: fields.get('company').trim(),
+                name: fields.get('name').trim(),
+                phone: fields.get('phone').trim(),
+                email: fields.get('email').trim(),
+                tank_type: fields.get('type'),
+                message: fields.get('message').trim(),
+                consent: fields.has('agree')
+            };
+            if (!inquiry.company || !inquiry.name || !/^[+0-9(). -]+$/.test(inquiry.phone) || inquiry.phone.replace(/\D/g, '').length < 3) {
+                showStatus('회사명과 담당자 이름, 연락처를 확인해 주세요.', 'error', { title: '입력 내용을 확인해 주세요' });
+                return;
+            }
 
-            // Simulate form submission animation
             submitBtn.disabled = true;
             submitBtn.textContent = '문의 송신 중...';
             formStatus.classList.add('hidden');
-
-            // Keep the previously confirmed recipient until the official mailbox is activated.
-            // Public contact links continue to use info@cleantechltd.co.kr.
-            fetch('https://formsubmit.co/ajax/chongchon3@gmail.com', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    _subject: "[클린텍] 홈페이지 견적 및 상담 의뢰",
-                    "회사/기관명": formObj.company,
-                    "담당자명": formObj.name,
-                    "연락처": formObj.phone,
-                    "이메일": formObj.email,
-                    "대상 수조 형태": formObj.type,
-                    "의뢰 세부내용": formObj.message
-                })
-            })
-            .then(async response => {
-                const result = await response.json();
-                if (response.ok && (result.success === true || result.success === 'true')) {
-                    showStatus('상담 신청이 접수되었습니다. 담당자가 기재해 주신 연락처로 신속하고 친절하게 연락드리겠습니다.', 'success');
-                    inquiryForm.reset();
-                } else {
-                    showStatus('문의가 접수되지 않았습니다. 입력한 내용은 유지됩니다. 다시 시도하거나 아래 이메일 문의를 이용해 주세요.', 'error', { emailFallback: true });
+            try {
+                const response = await fetch('https://api.floen.co.kr/api/v1/inquiries/websites', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    credentials: 'omit',
+                    redirect: 'error',
+                    signal: AbortSignal.timeout(30000),
+                    body: JSON.stringify(inquiry)
+                });
+                if (response.status === 429) {
+                    showStatus('짧은 시간에 요청이 많아 전송이 제한되었습니다. 아래 이메일로도 문의하실 수 있습니다.', 'error', { title: '잠시 후 다시 신청해 주세요', emailFallback: true });
+                    return;
                 }
-            })
-            .catch(error => {
-                showStatus('전송 중 연결 문제가 발생했습니다. 입력한 내용은 유지됩니다. 다시 시도하거나 아래 이메일 문의를 이용해 주세요.', 'error', { emailFallback: true });
-            })
-            .finally(() => {
+                if (response.status === 422) {
+                    showStatus('이메일과 연락처 등 작성하신 정보를 확인해 주세요.', 'error', { title: '입력 내용을 확인해 주세요', emailFallback: true });
+                    return;
+                }
+                const receipt = await response.json();
+                if (response.status !== 201 || receipt?.success !== true || receipt.site !== inquiry.site) {
+                    throw new Error('Unconfirmed inquiry');
+                }
+                showStatus('상담 신청이 접수되었습니다. 담당자가 기재해 주신 연락처로 신속하고 친절하게 연락드리겠습니다.', 'success');
+                inquiryForm.reset();
+            } catch {
+                showStatus('접수 여부를 확인하지 못했습니다. 입력한 내용은 유지됩니다. 다시 시도하거나 아래 이메일 문의를 이용해 주세요.', 'error', { emailFallback: true });
+            } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = '상담 및 견적 신청하기';
-                
-                // Smooth scroll to status message
                 formStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            });
+            }
         });
     }
 
